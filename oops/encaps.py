@@ -19,7 +19,12 @@ class bandAccount:
             print("Invalid withdrawal amount or insufficient funds.")
 
     def get_balance(self):
+        self.__hello()
         return self.__balance  # Accessor method to get the private balance
+
+    @staticmethod
+    def __hello():
+        print("Hello from the private Method!")
 
 
 # Example usage
