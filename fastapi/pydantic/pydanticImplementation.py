@@ -1,10 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
 from typing import List, Dict, Optional
 
 class Patient(BaseModel):
-  name : str
-  age: int
-  weight: float
+  name : str = Field(max_length=50)
+  age: int = Field(gt = 0, lt = 120)
+  weight: float = Field(gt = 0)
+  email: Optional[EmailStr]
   married : bool = False
   allergies : Optional[List[str]] = None
   contact_number : Optional[Dict[str, str]] = None
