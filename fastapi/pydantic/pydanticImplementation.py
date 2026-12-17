@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field, AnyUrl, field_validator
+from pydantic import BaseModel, EmailStr, Field, AnyUrl, field_validator, model_validator
 from typing import List, Dict, Optional, Annotated
 
 class Patient(BaseModel):
@@ -28,6 +28,12 @@ class Patient(BaseModel):
   def upperCase_name(cls, value):
     return value.upper()
 
+  @model_validator(mode='after')
+  def emergency_contact_number(cls, model):
+    if model.age >= 60 and "emergency" not in model.contact_number:
+      raise ValueError("Age greater then 60 must have emergency contact number")
+    return model
+
 def patient_data_info(patient: Patient):
   print(patient.name)
   print(patient.age)
@@ -41,11 +47,12 @@ def patient_update(patient: Patient):
   print(patient.linkedin_url)
   print(patient.contact_number["email"])
   print(patient.contact_number["phone"])
+  print(patient.contact_number["emergency"])
   print("Information Updated")
 
 
 
-patient_info = {'name': 'xyz', 'age': 18, 'weight': 77, 'email': 'abc@icici.com', 'linkedin_url': 'https://linkedin.com/123', 'contact_number' : {'email': 'test@gmail.com', 'phone': '99999999'}}
+patient_info = {'name': 'xyz', 'age': 65, 'weight': 77, 'email': 'abc@icici.com', 'linkedin_url': 'https://linkedin.com/123', 'contact_number' : {'email': 'test@gmail.com', 'phone': '99999999', 'emergency': '9899898998'}}
 
 
 patient1 = Patient(**patient_info)
