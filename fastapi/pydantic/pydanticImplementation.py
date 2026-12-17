@@ -1,12 +1,13 @@
-from pydantic import BaseModel, EmailStr, Field
-from typing import List, Dict, Optional
+from pydantic import BaseModel, EmailStr, Field, AnyUrl
+from typing import List, Dict, Optional, Annotated
 
 class Patient(BaseModel):
-  name : str = Field(max_length=50)
+  name : Annotated[str, Field(max_length = 50, title="Name of the Patient", description="Give name of the patient in less then 50 characters", examples=["xyz", "abc"])]
   age: int = Field(gt = 0, lt = 120)
   weight: float = Field(gt = 0)
-  email: Optional[EmailStr]
-  married : bool = False
+  email: Optional[EmailStr] = None
+  linkedin_url : AnyUrl
+  married : Annotated[bool, Field(default=None, description="Is the patient married or not")]
   allergies : Optional[List[str]] = None
   contact_number : Optional[Dict[str, str]] = None
 
@@ -20,13 +21,14 @@ def patient_update(patient: Patient):
   print(patient.name)
   print(patient.age)
   print(patient.weight)
+  print(patient.linkedin_url)
   print(patient.contact_number["email"])
   print(patient.contact_number["phone"])
   print("Information Updated")
 
 
 
-patient_info = {'name': 'xyz', 'age': 18, 'weight': 77, 'contact_number' : {'email': 'test@gmail.com', 'phone': '99999999'}}
+patient_info = {'name': 'xyz', 'age': 18, 'weight': 77, 'linkedin_url': 'https://linkedin.com/123', 'contact_number' : {'email': 'test@gmail.com', 'phone': '99999999'}}
 
 
 patient1 = Patient(**patient_info)
