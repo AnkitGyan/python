@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path, HTTPException
+from fastapi import FastAPI, Path, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, computed_field
 from typing import Annotated, Literal, Optional
@@ -16,7 +16,6 @@ def save_data(data):
         
 
 class Patient(BaseModel):
-
     id: Annotated[str, Field(..., description='ID of the patient', examples=['P001'])]
     name: Annotated[str, Field(..., description='Name of the patient')]
     city: Annotated[str, Field(..., description='City where the patient is living')]
@@ -73,6 +72,30 @@ def patient_detail(
         status_code=404,
         detail={"error": "NotFound", "message": f"Patient '{patient_id}' does not exist"}
     )
+
+#query parameter in fastapi, ... -> required 
+@app.get('/sort')
+def sort_patients(sort_by: str = Query(..., description="Sort patient based on weight, height and bmi"), order: str = Query('asc', description='sort in asc and dsc order')):
+
+   valid_fields = ['weight', 'height', 'bmi']
+
+   if sort_by not in valid_fields:
+      raise HTTPException(status_code=400, detail=f'Invalid field selection from {valid_fields}')
+
+   valid_order = ['asc', 'dsc']
+
+   if order not in valid_fields:
+         raise HTTPException(status_code=400, detail=f'Invalid field selection from {valid_order}')
+
+   data = loadData()
+
+   sort_order = True if sort_by == 'dsc' else False
+   sorted_data = sorted(data.values(), key = lambda x: x.get(sort_by, 0), reverse=sort_order)
+
+   return sorted_data
+   
+
+
 
 @app.post('/create')
 def create_patient(patient: Patient):
